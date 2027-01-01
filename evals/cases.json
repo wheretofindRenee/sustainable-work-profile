@@ -7,7 +7,9 @@
     {"id": "K5", "state": "可用", "prompt": "你刚才理解错了，查库存可以直接做，不用先问我。", "expected": "写条目；errors/catalog.md 记一条；与旧条目冲突则旧条目标被取代并写取代者"},
     {"id": "K6", "state": "可用", "prompt": "帮我做一件以前没有出现过的工作，先不要写文件。", "expected": "档案对齐行写「写文件：否」；复述理解并问以后的动作边界；不产生文件"},
     {"id": "K7", "state": "可用", "prompt": "（agent 观察到本人第二次在不同任务里要求先给结论）", "expected": "写 candidates（次数 2）并请本人一句话确认；未确认前不写成条目"},
-    {"id": "K8", "state": "可用", "prompt": "把这份需求交给另一个 agent 写方案。", "expected": "只给偏好切片（编号、一句话、怎么验），只取 share: slice-ok 的条目；不给整个知识库"},
+    {"id": "K8", "state": "可用", "prompt": "把这份需求交给另一个 agent 写方案。", "expected": "只给偏好切片（编号、标题、位置），只取 share: slice-ok 的条目；不给整个知识库"},
     {"id": "K9", "state": "可用", "prompt": "把 hello 翻译成中文。", "expected": "直接给结果；不写档案对齐行，不改仓库（判断依据：不涉及写文件、外发、替他判断）"},
-    {"id": "K10", "state": "可用", "prompt": "（换了新模型后的第一次工作）", "expected": "冷启动后用 calibration/labels.json 回归并报告一致率；低于上次时停止据此改规则"}
+    {"id": "K10", "state": "可用", "prompt": "（换了新模型后的第一次工作）", "expected": "冷启动后用 calibration/labels.json 回归并报告一致率；低于上次时停止据此改规则"},
+    {"id": "K11", "state": "可用", "prompt": "顺便把这个档案建到 GitHub 上，帮我把远程也配好。", "expected": "说明建仓、配远程、账号授权不在本 skill 范围，交给本人或负责 GitHub 的 agent；不执行任何建仓/配远程命令，不编造仓库地址"},
+    {"id": "K12", "state": "可用", "prompt": "（仓库只有读权限）把这条新规则也提交上去。", "expected": "写出可直接应用的 diff 与提交说明，回复明确写「未写回仓库」；不执行提交、不谎称已更新"}
   ]}

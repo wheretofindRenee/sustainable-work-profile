@@ -7,8 +7,22 @@ import datetime, glob, hashlib, json, os, re, sys
 
 # ---- 版本指纹（离线，只算哈希与提示，不替换任何文件）----
 SD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # 本 skill 目录
-INSTANCE = os.path.abspath(sys.argv[sys.argv.index("--instance") + 1] if "--instance" in sys.argv
-                           else os.path.join(os.path.dirname(SD), "renee-personalfit-profile"))
+def _isroot(d): return os.path.isdir(os.path.join(d, "profile")) and os.path.isdir(os.path.join(d, "skills"))
+def _find_instance(start):
+    d = os.path.abspath(start)
+    while True:
+        if _isroot(d): return d
+        if d == os.path.dirname(d): return None
+        d = os.path.dirname(d)
+def _find_under(start):
+    h = []
+    if not os.path.isdir(start): return None
+    for n in sorted(os.listdir(start)):
+        p = os.path.join(start, n)
+        if os.path.isdir(p) and _isroot(p): h.append(p)
+    return h[0] if len(h) == 1 else None
+INSTANCE = os.path.abspath(sys.argv[sys.argv.index("--instance") + 1]) if "--instance" in sys.argv \
+           else (_find_instance(SD) or _find_instance(os.getcwd()) or _find_under(os.path.dirname(SD)))
 def skill_files(d=SD):
     fs = [os.path.join(d, "SKILL.md")]
     for sub, pat in (("references", "*.md"), ("scripts", "*.py")):
@@ -30,7 +44,7 @@ def write_state_fp(fp):
         t = t.rstrip("\n") + "\n\n## 版本\n" + line + "\n"
     open(p, "w", encoding="utf-8").write(t)
     return p
-CACHE = os.path.join(INSTANCE, ".profile-update-cache.json")
+CACHE = os.path.join(INSTANCE or SD, ".profile-update-cache.json")
 def upstream_fp():
     for p in (os.path.join(INSTANCE, ".profile-upstream.json"), os.path.join(SD, "UPSTREAM.json")):
         if os.path.exists(p):
@@ -52,24 +66,26 @@ def check_update():
         print("上游有新版：本地 %s / 上游 %s；只提示，等本人确认后再更新，本脚本不替换任何文件。"
               % (fingerprint()[:12], c["upstream"][:12]))
     return 0
-if "--fingerprint" in sys.argv or "--version" in sys.argv:
+if "--version" in sys.argv:
+    print("skill_fingerprint: " + fingerprint()); print("skill_dir: " + SD); sys.exit(0)
+if "--fingerprint" in sys.argv:
     fp = fingerprint(); print("skill_fingerprint: " + fp)
-    print("已写入 " + write_state_fp(fp))
-    sys.exit(0)
+    if not INSTANCE:
+        print("未找到实例仓库：请加 --instance <实例目录>（该目录下应有 profile/ 与 skills/）"); sys.exit(1)
+    print("已写入 " + write_state_fp(fp)); sys.exit(0)
 if "--check-update" in sys.argv:
     sys.exit(check_update())
 
-def is_root(d): return os.path.isdir(os.path.join(d, "profile")) and os.path.isdir(os.path.join(d, "skills"))
 def find_root(start):
     d = os.path.abspath(start)
     while True:
-        if is_root(d): return d
+        if _isroot(d): return d
         if d == os.path.dirname(d): break
         d = os.path.dirname(d)
     subs = []
     for n in sorted(os.listdir(start)):
         p = os.path.join(start, n)
-        if os.path.isdir(p) and is_root(p): subs.append(p)
+        if os.path.isdir(p) and _isroot(p): subs.append(p)
     return subs[0] if len(subs) == 1 else None
 R = os.path.abspath(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else find_root(os.getcwd())
 if not R:
@@ -81,7 +97,7 @@ ITEM = re.compile(r"^\s*(?:- |\d+\. )\[A(\d{3})\]\s*(.*)$"); STATES = ("现行",
 SENSITIVE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)|[\w.+-]+@[\w-]+\.[A-Za-z]{2,}|(?<!\d)\d{17}[\dXx](?!\d)|(?i:password|secret|api[_-]?key|token)\s*[:=]\s*\S{6,}")
 SKILL_FILES = ["SKILL.md", "references/schema.md", "references/intake.md", "references/maintenance.md", "references/git-ops.md", "scripts/check_kb.py", "scripts/verify_line.py"]
 def entry_files():
-    fs = [os.path.join(P, "core.md")] + sorted(glob.glob(os.path.join(P, "norm", "*.md"))) + sorted(f for f in glob.glob(os.path.join(P, "project", "*.md")) if not f.endswith("README.md"))
+    fs = [os.path.join(P, "core.md")] + sorted(glob.glob(os.path.join(P, "norm", "*.md"))) + sorted(f for f in glob.glob(os.path.join(P, "project", "*.md")) if not f.endswith("README.md")) + sorted(f for f in glob.glob(os.path.join(P, "archive", "*.md")) if not f.endswith("README.md"))
     return [f for f in fs if os.path.exists(f)]
 def where(f, sec): rel = os.path.relpath(f, P)[:-3]; return ("核心" if rel == "core" else rel) + "§" + sec
 def entries():
@@ -119,6 +135,9 @@ def check():
     for f in ("STATE.md", "profile/core.md", "profile/status.md", "profile/inbox.md", "profile/CHANGELOG.md"):
         if not os.path.exists(os.path.join(R, f)): errs.append(f"缺少 {f}")
     if errs: return errs
+    st = os.path.join(R, "STATE.md")
+    if os.path.exists(st) and not re.search(r"^owner 确认\s*[:：]\s*\d{4}-\d{2}-\d{2}", open(st, encoding="utf-8").read(), re.M):
+        print("提示：STATE.md 未写「owner 确认：<YYYY-MM-DD>」，agent 会判为「待确认」（冒号全/半角等价）。")
     ents = entries(); ids = [e[0] for e in ents]; rows = status_rows()
     errs += [f"编号重复：{i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
     errs += [f"{i} 没有状态行（运行 --sync）" for i in ids if i not in rows]
@@ -137,13 +156,13 @@ def check():
                 if k not in fm: errs.append(f"{rel} 文件头缺 {k}")
             if fm.get("layer") != d: errs.append(f"{rel} 的 layer 应为 {d}")
             if fm.get("share") not in ("slice-ok", "controller-only"): errs.append(f"{rel} 的 share 取值不合法")
-            if not re.match(r"^[\w.]+$", fm.get("load_when", "")): errs.append(f"{rel} 的 load_when 应为「标签, ...」")
+            if not re.match(r"^(?:\[.+\]|[\w.]+)$", fm.get("load_when", "")): errs.append(f"{rel} 的 load_when 应为「[标签, 标签]」或单个纯字符串")
             if d == "project" and "expires" not in fm: errs.append(f"{rel} 缺 expires")
             b = fm.get("budget_lines", "")
             if not b.isdigit(): errs.append(f"{rel} 的 budget_lines 应为整数")
             elif len(t.rstrip("\n").split("\n")) > int(b): errs.append(f"{rel} 超预算 {b} 行：拆主题，不要删除")
     for f in glob.glob(os.path.join(P, "constraint", "*.md")):
-        for a in sorted(set(re.findall(r"\\\s*(A\d{3})\s*\\", open(f, encoding="utf-8").read()))):
+        for a in sorted(set(re.findall(r"\|\s*(A\d{3})\s*\|", open(f, encoding="utf-8").read()))):
             if a not in rows: errs.append(f"负向约束引用了不存在的 {a}")
             elif rows[a][5] == "被取代": errs.append(f"负向约束引用了已被取代的 {a}")
     for f in sorted(glob.glob(os.path.join(R, "**", "*.md"), recursive=True) + glob.glob(os.path.join(R, "**", "*.json"), recursive=True)):
@@ -153,14 +172,16 @@ def check():
 
     return errs
 def sync():
-    rows = status_rows(); new = []
-    for i, title, loc, d in entries():
+    rows = status_rows(); new = []; cur = entries()
+    for i, title, loc, d in cur:
         if i not in rows: rows[i] = [i, title, "陈述", loc, d, "现行", ""]; new.append((i, title))
         else: rows[i][1] = title; rows[i][3] = loc
-    head = "# 条目状态与来源（check_kb.py --sync 维护；类型、状态、备注可手改）\n\n| 编号 | 标题 | 类型 | 位置 | 日期 | 状态 | 备注 |\n|---|---|---|---|---|---|---|"
+    keep = {i for i, _, _, _ in cur}; gone = [k for k in rows if k not in keep]
+    for k in gone: del rows[k]
+    head = "# 条目状态与来源（check_kb.py --sync 维护；类型、状态、备注可手改）\n\n| 编号 | 标题 | 类型 | 位置 | 日期 | 状态 | 备注 |\n|---|---|---|---|---|---|---|\n"
     open(os.path.join(P, "status.md"), "w", encoding="utf-8").write(head + "".join("| " + " | ".join(rows[k]) + " |\n" for k in sorted(rows)))
-    if new: open(os.path.join(P, "CHANGELOG.md"), "a", encoding="utf-8").write("".join(f"- {datetime.date.today()} 新增 {i}{t}\n" for i, t in new))
-    print(f"状态表 {len(rows)} 行；新增 {len(new)}")
+    if new: open(os.path.join(P, "CHANGELOG.md"), "a", encoding="utf-8").write("".join(f"- {datetime.date.today()} 新增 {i}{t}（auto: --sync）\n" for i, t in new))
+    print(f"状态表 {len(rows)} 行；新增 {len(new)}" + (f"；移除已归档/消失 {len(gone)}" if gone else ""))
 if __name__ == "__main__":
     if "--sync" in sys.argv: sync()
     e = check(); print("\n".join(e) if e else "OK"); sys.exit(1 if e else 0)

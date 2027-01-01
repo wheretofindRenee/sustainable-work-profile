@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | layer | 是 | 与所在目录同名：`norm` / `constraint` / `project` / `assets` |
 | topic | 是 | 小写短横线 |
-| load_when | 是 | `标签，如`：什么任务要读 |
+| load_when | 是 | 两种写法都合法：列表 `[标签, 标签]`，或单个纯字符串 `标签` |
 | share | 是 | slice-ok（可切片给其他 agent）/ controller-only |
 | budget_lines | 是 | 整数，文件行数上限 |
 | expires | project 必填 | YYYY-MM-DD 或「项目结束」 |
@@ -33,7 +33,7 @@
 | --- | --- |
 | profile/inbox.md | - YYYY-MM-DD 类型 |「原话」| 已处理（去向）；类型：规则 / 陈述 / 纠错 / 批准 |
 | profile/candidates.md | 表：日期 | 观察 | 出现任务 | 推测含义 | 次数 | 状态 |
-| profile/observations.md | 表：编号 O01 | 观察 | 次数 | 首次 | 最近 | 证据 | 反例 | 可收紧 |
+| profile/observations.md | 表：编号（O01）| 观察 | 次数 | 首次 | 最近 | 证据 | 反例 | 可收紧 |
 | profile/hits.md | - YYYY-MM-DD A003 A005 |
 | profile/CHANGELOG.md | - YYYY-MM-DD <新增/状态/结构>（理由） |
 | errors/catalog.md | 表：编号 E01 | 现象 | 根因 | 预防（自动检查）| 复发 |
