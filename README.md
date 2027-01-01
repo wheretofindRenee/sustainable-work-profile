@@ -34,9 +34,11 @@ your-profile/                    你的私有档案仓库（自己建，建议 p
    ```
    mkdir my-profile && cd my-profile && git init -b main
    ```
-3. 把引擎作为副本放进你的仓库（这是「副本 + 哈希漂移报警」方案的安装方式）：
+3. 把引擎作为副本放进你的仓库（副本只含 11 个文件，不含 `tests/`、`docs/`）。在**引擎仓库根目录**执行，`<你的档案仓库>` 换成第 2 步建的目录：
    ```
-   mkdir -p skills && cp -R ../sustainable-work-profile skills/work-profile
+   mkdir -p <你的档案仓库>/skills/work-profile
+   cp SKILL.md README.md LICENSE CHANGELOG.md <你的档案仓库>/skills/work-profile/
+   cp -R references evals scripts <你的档案仓库>/skills/work-profile/
    ```
 4. 建档案骨架：把引擎里的 `docs/WORK-PROFILE-PROMPT.md` 整段贴给你的 AI 客户端，它会按骨架建出 `profile/`、`STATE.md`、`AGENT-BOOTSTRAP.md` 等文件。
 5. 校验骨架：
