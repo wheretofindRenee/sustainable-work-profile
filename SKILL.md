@@ -48,7 +48,7 @@ description: 为某个人工作时使用：任务会写文件、对外发送、�
 不给整个知识库。只给偏好切片：`| 编号 | 标题 | 位置 |`（取 `profile/status.md` 已有列），只取文件头 `share: slice-ok` 的文件里的条目。
 
 ## 7. 自检
-提交前 `python3 scripts/check_kb.py` 必须输出 OK。任务结束后可用 `python3 scripts/verify_line.py <回复文件> --writes yes|no` 事后核对第 4 节那一行。
+提交前 `python3 skills/work-profile/scripts/check_kb.py` 必须输出 OK。任务结束后可用 `python3 skills/work-profile/scripts/verify_line.py <回复文件> --writes yes|no` 事后核对第 4 节那一行。以上命令都在实例仓库根目录执行。
 
 ## 8. 版本与更新
-每版 skill 正文（本文件 + `references/*.md` + `scripts/*.py`）有一个聚合 sha256，由 `scripts/check_kb.py --fingerprint` 写入实例 `STATE.md` 的 `skill_fingerprint` 字段。冷启动可跑一次 `scripts/check_kb.py --check-update`（一天最多查一次）：它**只读实例里自带的本地文件** `UPSTREAM.json` 或 `.profile-upstream.json`，与本机指纹不同时提示「上游有新版」，绝不替换任何文件，等本人点头再更新；没有这两个文件就静默退出 0。**本 skill 不发任何网络请求**，也不自动发现上游发版——要检查更新，须由本人或负责 GitHub 的 agent 把上游指纹落到上面这两个文件之一。
+每版 skill 正文（本文件 + `references/*.md` + `scripts/*.py`）有一个聚合 sha256，由 `skills/work-profile/scripts/check_kb.py --fingerprint` 写入实例 `STATE.md` 的 `skill_fingerprint` 字段；`--check-drift` 用同一算法比对实例副本与引擎目录，提示「副本落后」时只报告、不覆盖。冷启动可跑一次 `--check-update`（一天最多查一次）：它**只读实例里自带的本地文件** `UPSTREAM.json` 或 `.profile-upstream.json`，与本机指纹不同时提示，绝不替换任何文件，等本人点头再更新；没有这两个文件就静默退出 0。**本 skill 不发任何网络请求**，也不自动发现上游发版——要检查更新，须由本人或负责 GitHub 的 agent 把上游指纹落到上面这两个文件之一。回滚引擎副本：`git checkout v1.0 -- skills/work-profile/`（详见 `README.md`）。
