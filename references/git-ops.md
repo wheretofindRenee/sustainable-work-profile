@@ -7,3 +7,4 @@
 5. 没有仓库写权限或没有工具：输出完整的修改后文件内容（或统一 diff）和提交说明，请本人提交；在回复里写「未写回仓库」。
 6. 冲突：重新拉取后再合并；绝不强推，绝不改写历史。
 7. 推送成功后，在回复里写出提交号或 PR 链接；没有就不写「已更新」。
+8. 回滚引擎副本：`git checkout v1.0 -- skills/work-profile/`，再跑一次 `python3 skills/work-profile/scripts/check_kb.py`；只动副本目录，不动 `profile/` 数据。

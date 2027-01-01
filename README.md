@@ -11,4 +11,12 @@
 python3 skills/work-profile/scripts/check_kb.py         # 结构与敏感信息
 python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no  # 事后核对档案对齐行
 ```
+
+## 回滚到旧版引擎
+仓库里的 `skills/work-profile/` 是引擎副本，回滚就是把它换回旧 tag（不动 `profile/` 数据）：
+```
+git checkout v1.0 -- skills/work-profile/
+python3 skills/work-profile/scripts/check_kb.py --check-drift   # 期望提示「副本落后」，这是预期的
+python3 skills/work-profile/scripts/check_kb.py                 # 换完必须再校验一次
+```
 许可证：MIT（见 LICENSE）。
