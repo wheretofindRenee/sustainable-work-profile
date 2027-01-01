@@ -1,33 +1,95 @@
-# work-profile (v2.0)
+# sustainable-work-profile
 
-让任何模型或 agent 按「本人的私有 GitHub 知识库」工作，并在工作中自动维护这个知识库。规则只写在 `SKILL.md`（本文件只讲安装）。
+让 AI 认识**某个具体的人**，而不是当泛泛的「AI 助手」：把你的偏好、红线、判断标准存成一份可版本化的档案，任何模型或 agent 读了就能按你的规矩干活，并在工作中自动维护它。
 
-## 安装
-- 最简单：把 `WORK-PROFILE-PROMPT.md`（插件指令）整段贴给任何模型，它会建好仓库骨架（含本 skill）并开始按 skill 工作。
-- 已有仓库：把本目录放到仓库的 `skills/work-profile/`，在 agent 每次都会加载的说明（AGENTS.md 或系统提示）里加一句：「先读 `skills/work-profile/SKILL.md` 并照做」。
+## 它会建出什么
 
-## 检查
+两样东西，一个开源引擎 + 一份你自己的私有档案：
+
+```
+sustainable-work-profile/        引擎（本仓库，公开，MIT）
+├── SKILL.md                     行为规范（原则、冷启动、写回、自检）
+├── references/                  schema / intake / git-ops / maintenance
+├── scripts/check_kb.py          校验、指纹、漂移检查、考试记录
+├── scripts/verify_line.py       事后核对「档案对齐」行
+├── evals/                       行为考题（cases / rubric / last-test / last-pass）
+└── tests/                       10 条回归考题（引擎自用）
+
+your-profile/                    你的私有档案仓库（自己建，建议 private）
+├── profile/                     身份、红线、规范、状态表、收件箱、观察
+├── calibration/                 你亲手标注的「行/不行」样本
+├── errors/                      犯错目录与预防检查
+├── STATE.md                     进度、约定、版本指纹
+├── AGENT-BOOTSTRAP.md           任何 agent 的开场三行
+└── skills/work-profile/         引擎副本（由你从本仓库复制）
+```
+
+## 安装（从零到能用）
+
+1. 取到引擎：
+   ```
+   git clone https://github.com/wheretofindRenee/sustainable-work-profile
+   ```
+2. 建你自己的档案仓库：
+   ```
+   mkdir my-profile && cd my-profile && git init -b main
+   ```
+3. 把引擎作为副本放进你的仓库（这是「副本 + 哈希漂移报警」方案的安装方式）：
+   ```
+   mkdir -p skills && cp -R ../sustainable-work-profile skills/work-profile
+   ```
+4. 建档案骨架：把引擎里的 `docs/WORK-PROFILE-PROMPT.md` 整段贴给你的 AI 客户端，它会按骨架建出 `profile/`、`STATE.md`、`AGENT-BOOTSTRAP.md` 等文件。
+5. 校验骨架：
+   ```
+   python3 skills/work-profile/scripts/check_kb.py
+   ```
+   输出 `OK` 即通过；有报错就按提示补齐（缺哪个文件、哪条没状态行都会点名）。
+6. 写一句开场说明给你常用的客户端：先读 `skills/work-profile/SKILL.md` 并照做。
+
+## 常用命令
+
 以下命令都在实例仓库根目录执行：
 ```
-python3 skills/work-profile/scripts/check_kb.py         # 结构与敏感信息
-python3 skills/work-profile/scripts/check_kb.py --check-drift   # 实例副本是否落后于引擎
-python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no  # 事后核对档案对齐行
+python3 skills/work-profile/scripts/check_kb.py                      # 结构 + 敏感信息校验
+python3 skills/work-profile/scripts/check_kb.py --root .             # 指定实例根（默认从 cwd 向上找）
+python3 skills/work-profile/scripts/check_kb.py --sync               # 给新编号补状态行、写 CHANGELOG
+python3 skills/work-profile/scripts/check_kb.py --check-drift        # 副本是否落后于引擎
+python3 skills/work-profile/scripts/check_kb.py --fingerprint        # 算聚合 sha256 并写入 STATE.md
+python3 skills/work-profile/scripts/check_kb.py --record --passed 10 --total 10   # 写 evals/last-test.json
+python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no            # 事后核对「档案对齐」行
 ```
+未知参数一律报错退出（exit 2），不会吞掉参数后假装成功。
 
-## 回滚到旧版引擎
-仓库里的 `skills/work-profile/` 是引擎副本，回滚就是把它换回旧 tag（不动 `profile/` 数据）：
+## 回滚
+
+引擎副本在 `skills/work-profile/`，回滚就是把它换回旧 tag，不动 `profile/` 数据：
 ```
 git checkout v1.0 -- skills/work-profile/
-python3 skills/work-profile/scripts/check_kb.py --check-drift   # 期望提示「副本落后」，这是预期的
+python3 skills/work-profile/scripts/check_kb.py --check-drift   # 此时提示「副本落后」是预期的
 python3 skills/work-profile/scripts/check_kb.py                 # 换完必须再校验一次
 ```
+这条命令已在临时克隆（`git clone` 到 `/tmp` 后执行）里实测通过。
 
-## 开发（仅引擎仓库内使用）
-在引擎仓库自己这一层跑，不要在实例里跑：
-```
-python3 -m unittest discover -s tests -v          # 10 条回归考题
-python3 scripts/check_kb.py --record --passed 10 --total 10   # 写 evals/last-test.json
-```
-`evals/last-test.json` 是单元测试结果，由 `--record` 自动写；`evals/last-pass.json` 是行为考题（`cases.json` 的 12 条）的结果，由执行任务的人当轮手写，两者不要混。
+## 隐私边界
 
-许可证：MIT（见 LICENSE）。
+- 不存凭据、证件号、手机号、邮箱、客户与订单信息。
+- `check_kb.py` 每次都会扫全仓 `.md`/`.json`，命中上述模式直接报错。
+- 本 skill 不发任何网络请求：脚本里没有 `urllib`/`requests`/`socket`，`--check-update` 只读你本地的 `UPSTREAM.json` 或 `.profile-upstream.json`。
+
+## 版本与更新
+
+升级永远是三步：**提示 → 本人点头 → 本地执行**。没有任何自动替换文件的逻辑：
+- `--check-drift` 只报告「副本落后：实例 xxx / 引擎 yyy（引擎版本 vX.Y）」，退出码 1，不改文件。
+- `--check-update` 只比对本地记录，查不到就静默退出 0。
+- 真正的升级动作由你执行（复制新副本或 `git checkout` 指定 tag）。
+
+## 评测状态
+
+- 单元测试：**10/10 通过**（`tests/` 十条回归考题，`--record` 自动写入 `evals/last-test.json`）。
+- 行为考题：**0/12 待跑**（`evals/cases.json` 的 12 条，结果由执行任务的人当轮手写进 `evals/last-pass.json`）。
+- 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的。
+
+## 许可证与贡献
+
+MIT，见 `LICENSE`。
+贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），10 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。
