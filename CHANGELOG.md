@@ -1,5 +1,15 @@
 # CHANGELOG（公开引擎）
 
+## v2.1（2027-01-01）
+- 新增 `--check-drift`：同算法比对实例副本与引擎目录，落后则 exit 1 并打印「副本落后：实例 <sha> / 引擎 <sha>（引擎版本 X）」。
+- 新增 `--record`：把单元测试结果写进 `evals/last-test.json`（skill_sha256/date/model/passed/total/failures[]）。
+- 结果文件拆成两个：`last-test.json` 自动写（单元测试），`last-pass.json` 由人当轮手写（12 条行为考题），rubric 与 README 写明区别。
+- 新增 `tests/` 十条回归考题（T01–T10），每条对应一次真实事故，`python3 -m unittest discover -s tests` 可跑。
+- 命令口径定稿为实例视角：`SKILL.md`、`README.md`、`references/git-ops.md` 里的命令统一写 `skills/work-profile/scripts/…`，并注明「都在实例仓库根目录执行」；引擎仓库自用的 `tests/` 命令单独标注「仅引擎仓库内使用」。
+- 未知参数一律报错 exit 2（不再吞参数后打印 OK）；`--root`/`--instance`/`--engine` 指向非预期目录时给出可读报错。
+- 加固：仅标准库、兼容 Python 3.8；去掉 `except` 兜底静默返回；读文件统一 UTF-8 校验并在失败时说明路径；脚本内不出现个人/公司专名、绝对路径与 `$HOME`；无任何网络代码。
+- `--version` 增加 `skill_version` 输出（从 `SKILL.md` 头部解析）。
+
 ## v2.0（2027-01-01，相对 v1.0）
 - SKILL.md 原则 6 收窄为「只负责结构、字段与校验」：建仓 / 配远程 / 账号授权不在范围内；已有仓库按 references/git-ops.md 写回，无写权限时输出 diff 且不谎称已更新。
 - references/intake.md 删掉与该节互斥的那句禁令，改为「不建仓、不配远程、不代为申请账号授权」。
