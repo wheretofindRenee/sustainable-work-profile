@@ -6,7 +6,7 @@
       python3 scripts/check_kb.py --version                       # 只打印，不写盘
       python3 scripts/check_kb.py --check-update [--instance DIR] # 只读本地文件，不发网络请求
       python3 scripts/check_kb.py --check-drift [--instance DIR] [--engine DIR]
-      python3 scripts/check_kb.py --record --passed N --total N [--model X] [--failure 描述 ...]
+      python3 scripts/check_kb.py --record --passed N --total N [--model X] [--failure 描述 ...]  # 写 evals/last-test.json
 
 检查：skill 文件齐全；编号全局唯一且有状态行；状态合法；被取代写取代者；分层文件头合法且不超预算；
 核心层硬上限 150；负向约束只引用存在且未被取代的编号；全仓 .md/.json 敏感信息扫描。
@@ -265,7 +265,7 @@ def record():
     d = os.path.join(SD, "evals")
     if not os.path.isdir(d):
         die("找不到 evals/ 目录：%s" % d, 1)
-    p = os.path.join(d, "last-pass.json")
+    p = os.path.join(d, "last-test.json")
     data = {"skill_sha256": fingerprint(SD), "date": datetime.date.today().isoformat(),
             "model": ARGV.get("--model", ""), "passed": passed, "total": total,
             "failures": list(FAILURES)}
@@ -278,6 +278,7 @@ def record():
 
 
 if "--version" in FLAGSET:
+    print("skill_version: " + engine_version(SD))
     print("skill_fingerprint: " + fingerprint(SD))
     print("skill_dir: " + SD)
     sys.exit(0)

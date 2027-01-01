@@ -200,11 +200,16 @@ class EngineTests(unittest.TestCase):
             skipped = []
             for src, c in cmds:
                 c = c.replace("<回复文件>", "回复.md").replace("yes|no", "no")
+                c = c.replace("--passed N", "--passed 1").replace("--total N", "--total 1")
                 if "<" in c or ">" in c:
                     skipped.append((src, c))
                     continue
                 toks = shlex.split(c)
                 rest = toks
+                if rest[0].startswith("-"):
+                    # 白名单：`python3 -m unittest ...` 是引擎仓库自测命令，在临时副本里跑会递归调用本用例。
+                    skipped.append((src, c))
+                    continue
                 script = rest[0]
                 if not os.path.isabs(script):
                     script = os.path.join(inst if script.startswith("skills/") else eng, script)
@@ -213,24 +218,29 @@ class EngineTests(unittest.TestCase):
                 cwd = inst if rest[0].startswith("skills/") else eng
                 rc, out, err = run(script, rest[1:], cwd)
                 self.assertEqual(rc, 0, "%s 里的命令跑不通：%s\nstdout=%s\nstderr=%s" % (src, c, out, err))
-            self.assertEqual(skipped, [], "有命令因占位符无法实跑（请显式列白名单并说明）：%s" % skipped)
+            allowed = [(s, c) for s, c in skipped if c.startswith("-m unittest")]
+            rest_bad = [x for x in skipped if x not in allowed]
+            self.assertEqual(rest_bad, [], "有命令无法实跑且不在白名单里：%s" % rest_bad)
+            self.assertEqual(len(allowed), 1, "白名单应只有「python3 -m unittest」这一条（引擎自测），实际：%s" % allowed)
 
     # T09
-    def test_T09_record_writes_valid_last_pass(self):
-        """T09：rubric 声称要写 last-pass.json 但没人写那次事故——--record 必须产出合法 JSON。"""
+    def test_T09_record_writes_valid_last_test(self):
+        """T09：rubric 声称要写结果文件但没人写那次事故——--record 必须产出合法的 last-test.json，且不与行为考题的 last-pass.json 混。"""
         with tempfile.TemporaryDirectory() as tmp:
             eng, inst = build(tmp)
             rc, out, err = run(os.path.join(eng, "scripts", "check_kb.py"),
                                ["--record", "--passed", "9", "--total", "10", "--model", "test-model",
                                 "--failure", "T08 占位符"], eng)
             self.assertEqual(rc, 0, "record 失败：%s%s" % (out, err))
-            p = os.path.join(eng, "evals", "last-pass.json")
-            self.assertTrue(os.path.exists(p), "没有生成 evals/last-pass.json")
+            p = os.path.join(eng, "evals", "last-test.json")
+            self.assertTrue(os.path.exists(p), "没有生成 evals/last-test.json")
             d = json.load(open(p, encoding="utf-8"))
             for k in ("skill_sha256", "date", "model", "passed", "total", "failures"):
-                self.assertIn(k, d, "last-pass.json 缺字段 %s" % k)
+                self.assertIn(k, d, "last-test.json 缺字段 %s" % k)
             self.assertEqual((d["passed"], d["total"]), (9, 10))
             self.assertEqual(d["failures"], ["T08 占位符"])
+            lp = json.load(open(os.path.join(eng, "evals", "last-pass.json"), encoding="utf-8"))
+            self.assertEqual(lp.get("total"), 12, "last-pass.json 应是 12 条行为考题的模板，不该被 --record 改写成单元测试结果")
 
     # T10
     def test_T10_rubric_denominator_matches_cases(self):

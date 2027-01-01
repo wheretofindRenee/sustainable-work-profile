@@ -1,8 +1,9 @@
 {
- "skill_sha256": "2f521e79de7332a4435f5e27b20950ea452c465d8a585bae4de5547a16483665",
- "date": "2027-01-01",
+ "_说明": "行为考题（evals/cases.json 的 12 条）的结果，由执行任务的人当轮手写；单元测试结果不在本文件，见 last-test.json（由 check_kb.py --record 自动写）。",
+ "skill_sha256": "<运行前 python3 skills/work-profile/scripts/check_kb.py --version 输出的 skill_fingerprint>",
+ "date": "YYYY-MM-DD",
  "model": "",
- "passed": 10,
- "total": 10,
+ "passed": 0,
+ "total": 12,
  "failures": []
 }
