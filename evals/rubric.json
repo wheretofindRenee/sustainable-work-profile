@@ -1,3 +1,4 @@
 {"判定": "每题 3 次；全部符合 expected 才算该题通过。",
   "保留规则": "改 SKILL.md 后，新版本在全部考题上的通过次数至少比旧版本高 2 次，或持平且行数更少；否则撤回改动。",
-  "通过记录": "evals/last-pass.json：{\"skill_sha256\": \"<SKILL.md 内容哈希>\", \"date\": \"YYYY-MM-DD\", \"model\": \"…\", \"passed\": \"10/10\", \"transcripts\": \"<回复原文所在目录>\"}。用内容哈希，不用文件修改时间。"}
+  "通过记录": "evals/last-pass.json：{\"skill_sha256\": \"<SKILL.md 内容哈希>\", \"date\": \"YYYY-MM-DD\", \"model\": \"…\", \"passed\": \"12/12\", \"transcripts\": \"<回复原文所在目录>\"}。用内容哈希，不用文件修改时间。",
+  "写入方式": "每题跑完由执行者（agent 或评审代理）当轮写 evals/last-pass.json：跑题前记 skill_sha256（取 --version 输出），跑完后写 passed 与 transcripts 路径；本 skill 不提供自动写入脚本。"}

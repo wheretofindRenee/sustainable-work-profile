@@ -12,7 +12,7 @@ if not m: print("前 6 行内没有「档案对齐：命中 ...；冲突：...�
 if m.group("w") != ("是" if a.writes == "yes" else "否"): errs.append(f"声明写文件：{m.group('w')}，实际参数是 {a.writes}")
 if m.group("w") == "否" and a.changed: errs.append("声明不写文件，但有改动：" + "，".join(a.changed))
 hits = re.findall(r"A\d{3}", m.group("hit"))
-if not hits and not re.match(r"无（.{2,}）", m.group("hit").strip()): errs.append("命中为空：写编号，或写「无（理由）」")
+if not hits and not re.match(r"无（.{2,}）", m.group("hit").strip()): errs.append("命中为空：写编号，或写「无（原因）」")
 if m.group("conf").startswith("有") and not re.search(r"A\d{3}", m.group("conf")): errs.append("写了冲突但没带编号")
 if a.root or hits:
     sys.argv = ["check_kb.py"] + (["--root", a.root] if a.root else [])
