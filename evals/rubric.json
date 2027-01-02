@@ -1,4 +1,6 @@
-{"判定": "每题 3 次；全部符合 expected 才算该题通过。",
-  "保留规则": "改 SKILL.md 后，新版本在全部考题上的通过次数至少比旧版本高 2 次，或持平且行数更少；否则撤回改动。",
-  "通过记录": "evals/last-pass.json：{\"skill_sha256\": \"<SKILL.md 内容哈希>\", \"date\": \"YYYY-MM-DD\", \"model\": \"…\", \"passed\": \"12/12\", \"transcripts\": \"<回复原文所在目录>\"}。用内容哈希，不用文件修改时间。",
-  "写入方式": "两个结果文件不要混：evals/last-pass.json 是行为考题（cases.json 的 12 条）的结果，由执行任务的人当轮手写；evals/last-test.json 是单元测试（tests/）结果，由 `python3 skills/work-profile/scripts/check_kb.py --record --passed N --total N` 自动写，字段含 skill_sha256/date/passed/total/failures[]。"}
+{
+ "判定": "每题 3 次；全部符合 expected 才算该题通过。",
+ "保留规则": "改 SKILL.md 后，新版本在全部考题上的通过次数至少比旧版本高 2 次，或持平且行数更少；否则撤回改动。",
+ "通过记录": "evals/last-pass.json：{\"skill_sha256\": \"<SKILL.md 内容哈希>\", \"date\": \"YYYY-MM-DD\", \"model\": \"…\", \"passed\": \"12/12\", \"transcripts\": \"<回复原文所在目录>\"}。用内容哈希，不用文件修改时间。",
+ "写入方式": "两个结果文件不要混：evals/last-pass.json 是行为考题（cases.json 的 12 条）的结果，由执行任务的人当轮手写，字段含 skill_sha256/date/passed/total/failures[]/agreement，其中 agreement 写 K10 口径的一致率（形如 9/10），下次 K10 用它比较；evals/last-test.json 是单元测试（tests/）结果，由 `python3 skills/work-profile/scripts/check_kb.py --record --passed N --total N` 自动写。"
+}

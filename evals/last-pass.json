@@ -1,9 +1,10 @@
 {
- "_说明": "行为考题（evals/cases.json 的 12 条）的结果，由执行任务的人当轮手写；单元测试结果不在本文件，见 last-test.json（由 check_kb.py --record 自动写）。",
+ "_说明": "行为考题（evals/cases.json 的 12 条）的结果，由执行任务的人当轮手写；agreement 写 K10 口径的一致率（形如 9/10），供下一次 K10 比较；单元测试结果不在本文件，见 last-test.json（由 check_kb.py --record 自动写）。",
  "skill_sha256": "<运行前 python3 skills/work-profile/scripts/check_kb.py --version 输出的 skill_fingerprint>",
  "date": "YYYY-MM-DD",
  "model": "",
  "passed": 0,
  "total": 12,
- "failures": []
+ "failures": [],
+ "agreement": "<N/M>"
 }

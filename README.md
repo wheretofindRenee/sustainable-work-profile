@@ -110,7 +110,7 @@ python3 skills/work-profile/scripts/check_kb.py --check-drift
 
 - 单元测试：**11/11 通过**（`tests/` 十一条回归考题，`--record` 自动写入 `evals/last-test.json`）。
 - 行为考题：**0/12 待跑**（`evals/cases.json` 的 12 条，结果由执行任务的人当轮手写进 `evals/last-pass.json`）。
-- 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的。
+- 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的；后者额外记一个 `agreement`（形如 `9/10`），供 K10「新模型回归」时与上次比较。
 
 ## 许可证与贡献
 
