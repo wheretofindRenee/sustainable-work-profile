@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 语法检查
         run: python3 -m py_compile scripts/check_kb.py scripts/verify_line.py
-      - name: 回归考题与四类探测器（15 条）
+      - name: 回归考题与探测器（17 条）
         run: python3 -m unittest discover -s tests -v
       - name: 版本指纹
         run: python3 scripts/check_kb.py --version

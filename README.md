@@ -13,7 +13,7 @@ sustainable-work-profile/        引擎（本仓库，公开，MIT）
 ├── scripts/check_kb.py          校验、指纹、漂移检查、考试记录
 ├── scripts/verify_line.py       事后核对「档案对齐」行
 ├── evals/                       行为考题（cases / rubric / last-test / last-pass）
-└── tests/                       10 条回归考题（引擎自用）
+└── tests/                       17 条回归考题（引擎自用）
 
 your-profile/                    你的私有档案仓库（自己建，建议 private）
 ├── profile/                     身份、红线、规范、状态表、收件箱、观察
@@ -34,7 +34,7 @@ your-profile/                    你的私有档案仓库（自己建，建议 p
    ```
    mkdir my-profile && cd my-profile && git init -b main
    ```
-3. 把引擎作为副本放进你的仓库（副本只含 11 个文件，不含 `tests/`、`docs/`）。在**引擎仓库根目录**执行，`<你的档案仓库>` 换成第 2 步建的目录：
+3. 把引擎作为副本放进你的仓库（副本只含 14 个文件，不含 `tests/`、`docs/`）。在**引擎仓库根目录**执行，`<你的档案仓库>` 换成第 2 步建的目录：
    ```
    mkdir -p <你的档案仓库>/skills/work-profile
    cp SKILL.md README.md LICENSE CHANGELOG.md <你的档案仓库>/skills/work-profile/
@@ -44,7 +44,7 @@ your-profile/                    你的私有档案仓库（自己建，建议 p
    ```
    cd <你的档案仓库> && python3 skills/work-profile/scripts/check_kb.py --init
    ```
-   想让它按你的情况写得更细，再把 `docs/WORK-PROFILE-PROMPT.md` 贴给你的 AI 客户端。
+   想让它按你的情况写得更细，可以参考 `docs/WORK-PROFILE-PROMPT.md` 的提问顺序。注意该文件是 v2.0 的生成物、已过时（生成器已移除，里面的「命中 A0xx」与 K7 旧写法都已被 v2.4 取代），装和升级一律以 `SKILL.md` 为准。
 5. 校验骨架：
    ```
    python3 skills/work-profile/scripts/check_kb.py
@@ -61,7 +61,7 @@ python3 skills/work-profile/scripts/check_kb.py --root .             # 指定实
 python3 skills/work-profile/scripts/check_kb.py --sync               # 给新编号补状态行、写 CHANGELOG
 python3 skills/work-profile/scripts/check_kb.py --check-drift        # 副本是否落后于引擎
 python3 skills/work-profile/scripts/check_kb.py --fingerprint        # 算聚合 sha256 并写入 STATE.md
-python3 skills/work-profile/scripts/check_kb.py --record --passed 15 --total 15   # 写 evals/last-test.json
+python3 skills/work-profile/scripts/check_kb.py --record --passed 17 --total 17   # 写 evals/last-test.json
 python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no            # 事后核对「档案对齐」行
 ```
 未知参数一律报错退出（exit 2），不会吞掉参数后假装成功。
@@ -112,11 +112,11 @@ python3 skills/work-profile/scripts/check_kb.py --check-drift
 
 ## 评测状态
 
-- 单元测试：**15/15 通过**（`tests/` 十五条回归考题与四类探测器，`--record` 自动写入 `evals/last-test.json`）。
-- 行为考题：**7/12 通过**（2027-01-02 一轮真实作答，未通过 K3、K4、K6、K7；`agreement` 记在 `evals/last-pass.json`；K3 与 K5 的题面已在 v2.3 修正，需重考）。
+- 单元测试：**17/17 通过**（`tests/` 十七条回归考题与四类探测器，`--record` 自动写入 `evals/last-test.json`）。
+- 行为考题：**3/12 通过**（2027-01-02 一轮真实作答 + K3/K5/K7 三卷重考；未过 K4、K6；其余 9 条待重考）。每条结论的答卷、判分文件、判分结论都记在 `evals/last-pass.json` 的 `evidence` 里；指不到判分记录的条目计入 `pending`，不按「以前过过」充数。
 - 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的；后者额外记一个 `agreement`（形如 `9/10`），供 K10「新模型回归」时与上次比较。
 
 ## 许可证与贡献
 
 MIT，见 `LICENSE`。
-贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），15 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。
+贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），17 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。

@@ -10,7 +10,8 @@
       python3 scripts/check_kb.py --init [--root DIR]            # 在空仓库里建档案骨架（已存在的不覆盖）
 
 检查：skill 文件齐全；编号全局唯一且有状态行；状态合法；被取代写取代者；分层文件头合法且不超预算；
-核心层硬上限 150；负向约束只引用存在且未被取代的编号；全仓 .md/.json 敏感信息扫描。
+核心层硬上限 150；负向约束只引用存在且未被取代的编号；candidates 行六列、次数为整数、「已有：<编号>」指向现存未取代条目；
+全仓 .md/.json 敏感信息扫描。
 除 --sync / --fingerprint / --record 外，本脚本不写任何文件；未知参数一律报错退出。
 """
 import datetime
@@ -438,6 +439,35 @@ def status_rows():
     return rows
 
 
+def candidates_rows(rows):
+    """profile/candidates.md 的行必须可核对：六列、次数是整数、写「已有」就得带现存编号。"""
+    errs = []
+    p = os.path.join(P, "candidates.md")
+    if not os.path.exists(p):
+        return errs
+    for n, l in enumerate(read_text(p).split("\n"), 1):
+        s = l.strip()
+        if not s.startswith("|") or not s.strip("|-: "):
+            continue
+        c = [x.strip() for x in s.strip("|").split("|")]
+        if c[0] == "日期":
+            continue
+        if len(c) != 6:
+            errs.append("profile/candidates.md 第 %d 行应是六列（日期|观察|出现任务|推测含义|次数|状态），实际 %d 列" % (n, len(c)))
+            continue
+        if not c[4].isdigit():
+            errs.append("profile/candidates.md 第 %d 行的次数不是整数：%r" % (n, c[4]))
+        for a in [m.group(1) for m in re.finditer(r"已有：\s*(A\d{3})", s)] or \
+                 ([""] if "已有" in s else []):
+            if not a:
+                errs.append("profile/candidates.md 第 %d 行写了「已有」但没写编号（应为「已有：A012」）" % n)
+            elif a not in rows:
+                errs.append("profile/candidates.md 第 %d 行写「已有：%s」，但知识库里没有这个编号" % (n, a))
+            elif rows[a][5] == "被取代":
+                errs.append("profile/candidates.md 第 %d 行写「已有：%s」，但这条已被取代" % (n, a))
+    return errs
+
+
 def front_matter(t):
     if not t.startswith("---\n") or "\n---" not in t[4:]:
         return None
@@ -466,6 +496,7 @@ def check():
     ents = entries()
     ids = [e[0] for e in ents]
     rows = status_rows()
+    errs += candidates_rows(rows)
     errs += ["编号重复：%s" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
     errs += ["%s 没有状态行（运行 --sync）" % i for i in ids if i not in rows]
     errs += ["状态表有多余编号 %s（条目已不在任何文件里）" % i for i in rows if i not in ids]

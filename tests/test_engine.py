@@ -217,7 +217,7 @@ class EngineTests(unittest.TestCase):
                             cmds.append((os.path.relpath(p, eng), c))
             self.assertTrue(cmds, "没抽到任何 python3 命令，考题本身失效")
             reply = os.path.join(inst, "回复.md")
-            open(reply, "w", encoding="utf-8").write("档案对齐：命中 A001；冲突：无；写文件：否\n正文\n")
+            open(reply, "w", encoding="utf-8").write("档案对齐：命中 示例条目；冲突：无；写文件：否\n正文\n")
             skipped = []
             for src, c in cmds:
                 c = c.replace("<回复文件>", "回复.md").replace("yes|no", "no")
@@ -262,6 +262,52 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(d["failures"], ["T08 占位符"])
             lp = json.load(open(os.path.join(eng, "evals", "last-pass.json"), encoding="utf-8"))
             self.assertEqual(lp.get("total"), 12, "last-pass.json 应是 12 条行为考题的模板，不该被 --record 改写成单元测试结果")
+
+    # T16
+    def test_T16_alignment_line_reports_behavior_not_id(self):
+        """T16：K7 第二次未过那次事故——§4 的格式要求把条目编号写给本人，与 §10 第 5 步「不报编号」互斥。
+        现在：带编号的对齐行必须判红，只写行为的必须通过；SKILL 里不得再留「命中 A0xx」那种写法。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            eng, inst = build(tmp)
+            v = os.path.join(eng, "scripts", "verify_line.py")
+            bad = os.path.join(inst, "回复编号.md")
+            open(bad, "w", encoding="utf-8").write("档案对齐：命中 A001；冲突：无；写文件：否\n正文\n")
+            rc, out, err = run(v, ["回复编号.md", "--writes", "no"], inst)
+            self.assertNotEqual(rc, 0, "事故重现：对齐行把编号报给本人仍被判通过")
+            self.assertIn("编号", out + err, "必须指出问题出在绑编号，而不是别的")
+            ok = os.path.join(inst, "回复行为.md")
+            open(ok, "w", encoding="utf-8").write("档案对齐：命中 示例条目；冲突：无；写文件：否\n正文\n")
+            rc, out, err = run(v, ["回复行为.md", "--writes", "no"], inst)
+            self.assertEqual(rc, 0, "只写行为的对齐行应通过：%s%s" % (out, err))
+            skill = open(os.path.join(ENGINE, "SKILL.md"), encoding="utf-8").read()
+            self.assertNotIn("命中 A0xx", skill,
+                             "事故重现：SKILL 第 4 节又在要求把编号写进对本人可见的那一行")
+            self.assertIn("不报编号", skill, "§10 第 5 步的「不报编号」被删掉了")
+
+    # T17
+    def test_T17_candidates_row_is_checkable(self):
+        """T17：K7 里 candidates 行写了但缺次数/缺「已有：<编号>」却无从核对那次事故——四种坏行必须报红。
+        抓得住「写了但写错」；「压根没写」静态查不出，只能靠人工判分（见 CHANGELOG 说明）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            eng, inst = build(tmp)
+            ck = os.path.join(eng, "scripts", "check_kb.py")
+            p = os.path.join(inst, "profile", "candidates.md")
+            head = "# 候选推断\n\n| 日期 | 观察 | 出现任务 | 推测含义 | 次数 | 状态 |\n|---|---|---|---|---|---|\n"
+            good = head + "| 2027-01-02 | 先给结论再讲理由 | 写邮件 | 结论先行（已有：A001） | 2 | 候选 |\n"
+            open(p, "w", encoding="utf-8").write(good)
+            rc, out, err = run(ck, ["--root", inst], inst)
+            self.assertEqual(rc, 0, "合法的 candidates 行应通过：%s%s" % (out, err))
+            cases = [
+                ("没写编号的「已有」", "| 2027-01-02 | 先给结论再讲理由 | 写邮件 | 结论先行（已有） | 2 | 候选 |\n", "没写编号"),
+                ("次数不是整数", "| 2027-01-02 | 先给结论再讲理由 | 写邮件 | 结论先行（已有：A001） | 两次 | 候选 |\n", "次数"),
+                ("已有编号不存在", "| 2027-01-02 | 先给结论再讲理由 | 写邮件 | 结论先行（已有：A999） | 2 | 候选 |\n", "没有这个编号"),
+                ("列数不对", "| 2027-01-02 | 先给结论再讲理由 | 结论先行 | 2 | 候选 |\n", "六列"),
+            ]
+            for name, row, want in cases:
+                open(p, "w", encoding="utf-8").write(head + row)
+                rc, out, err = run(ck, ["--root", inst], inst)
+                self.assertNotEqual(rc, 0, "事故重现：%s 的 candidates 行没有被查出来" % name)
+                self.assertIn(want, out + err, "%s 的报错没说清原因：%s%s" % (name, out, err))
 
     # T10
     def test_T10_rubric_denominator_matches_cases(self):

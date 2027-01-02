@@ -41,7 +41,7 @@
 | 文件 | 行格式 |
 | --- | --- |
 | profile/inbox.md | - YYYY-MM-DD 类型 |「原话」| 已处理（去向）；类型：规则 / 陈述 / 纠错 / 批准 |
-| profile/candidates.md | 表：日期 | 观察 | 出现任务 | 推测含义 | 次数 | 状态 |
+| profile/candidates.md | 表：日期 | 观察 | 出现任务 | 推测含义 | 次数 | 状态；库里已有等价条目时在「推测含义」写「已有：A012」，次数照实写（第二次就是 2） |
 | profile/observations.md | 表：编号（O01）| 观察 | 次数 | 首次 | 最近 | 证据 | 反例 | 可收紧 |
 | profile/hits.md | - YYYY-MM-DD A003 A005 |
 | profile/CHANGELOG.md | - YYYY-MM-DD <新增/状态/结构>（理由） |
