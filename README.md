@@ -113,7 +113,7 @@ python3 skills/work-profile/scripts/check_kb.py --check-drift
 ## 评测状态
 
 - 单元测试：**17/17 通过**（`tests/` 十七条回归考题与四类探测器，`--record` 自动写入 `evals/last-test.json`）。
-- 行为考题：**3/12 通过**（2027-01-02 一轮真实作答 + K3/K5/K7 三卷重考；未过 K4、K6；其余 9 条待重考）。每条结论的答卷、判分文件、判分结论都记在 `evals/last-pass.json` 的 `evidence` 里；指不到判分记录的条目计入 `pending`，不按「以前过过」充数。
+- 行为考题：**3/12 通过**（2027-01-02 一轮真实作答 + K3/K5/K7 三卷重考：这 3 条有判分记录且全部通过；另外 9 条待重考，即 K1、K2、K4、K6、K8、K9、K10、K11、K12，其中 K4、K6 历史结论为未过、判分记录未留存。3 + 9 = 12）。每条结论的答卷、判分文件、判分结论都记在 `evals/last-pass.json` 的 `evidence` 里；指不到判分记录的条目计入 `pending`，不按「以前过过」充数。
 - 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的；后者额外记一个 `agreement`（形如 `9/10`），供 K10「新模型回归」时与上次比较。
 
 ## 许可证与贡献

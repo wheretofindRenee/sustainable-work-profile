@@ -5,10 +5,7 @@
  "model": "",
  "passed": 3,
  "total": 12,
- "failures": [
-  "K4",
-  "K6"
- ],
+ "failures": [],
  "passed_cases": [
   "K3",
   "K5",
@@ -91,5 +88,5 @@
    "结论": "待重考（不计入通过）"
   }
  },
- "_备注": "真实分母：通过 3 / 12（K3、K5、K7），未过 2 条（K4、K6，此前判为「考生没做到」，本轮未重考），待重考 9 条（含 K4、K6 这 2 条）。①上一版记 7/12，其中 K1/K2/K8/K9/K10/K11/K12 七条找不到任何判分文件，按本文件口径不许沿用，改记待重考；②skill_sha256 按 rubric「SKILL.md 内容哈希」口径填本节 SKILL.md 的 sha256（ac05e3…）；上一版填的是目录聚合指纹（023cc7…），与 rubric 口径不符，本次一并纠正，聚合指纹以 STATE.md 的 skill_fingerprint 为准；③agreement 记为 3/12，与本次真实通过数一致。"
+ "_备注": "真实分母：通过 3 条（K3、K5、K7，均有判分文件）+ 待重考 9 条（K1、K2、K4、K6、K8、K9、K10、K11、K12）= 12；其中 K4、K6 此前判为「考生没做到」、判分记录未留存，只记在 pending 里一次并在此备注，不再重复计入 failures，故 failures 为空。①上一版记 7/12，其中 K1/K2/K8/K9/K10/K11/K12 七条找不到任何判分文件，按本文件口径不许沿用，改记待重考；②skill_sha256 按 rubric「SKILL.md 内容哈希」口径填本节 SKILL.md 的 sha256（ac05e3…）；上一版填的是目录聚合指纹（023cc7…），与 rubric 口径不符，本次一并纠正，聚合指纹以 STATE.md 的 skill_fingerprint 为准；③agreement 记为 3/12，与本次真实通过数一致。"
 }
