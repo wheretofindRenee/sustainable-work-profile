@@ -41,7 +41,7 @@ def build(tmp, owner_line="owner 确认：2027-01-01", load_when_list="[对外�
     skill_copy(os.path.join(inst, "skills", "work-profile"), eng)
     w = lambda p, t: open(os.path.join(inst, p), "w", encoding="utf-8").write(t)
     w("STATE.md", "# STATE\n\n写入方式：pr\n%s\n" % owner_line)
-    w("profile/core.md", "# 核心层\n\n- [A001] **示例条目（2026-01-05）**：一句事实。（来源：本人陈述）\n")
+    w("profile/core.md", "---\nreadonly: true\n---\n\n# 核心层\n\n- [A001] **示例条目（2026-01-05）**：一句事实。（来源：本人陈述）\n")
     w("profile/status.md", "# 条目状态与来源\n\n| 编号 | 标题 | 类型 | 位置 | 日期 | 状态 | 备注 |\n"
                             "|---|---|---|---|---|---|---|\n"
                             "| A001 | 示例条目 | 陈述 | 核心§ | 2026-01-05 | 现行 |  |\n")

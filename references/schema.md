@@ -7,6 +7,15 @@
 - 编号全局唯一、递增，永不改号、不重排；一条只说一件事；必须有日期与来源。
 - 新编号 = 全库最大编号 + 1。写完运行 `check_kb.py --sync` 生成状态行与日志。
 
+## 只读护栏（`readonly`）
+| 对象 | 要求 | 说明 |
+| --- | --- | --- |
+| `profile/core.md` | 文件头必须有 `readonly: true` | 核心层只由本人确认后改动 |
+| `profile/constraint/*.md` | 文件头必须有 `readonly: true` | 负向约束由本人确认后改动 |
+| `calibration/labels.json` | 顶层必须有 `"readonly": true` | 标注样本只由本人反馈更新 |
+
+缺失即报错（`check_kb.py` 直接红）。其余两级不强制：可追加（`profile/inbox.md`、`profile/hits.md`、`profile/observations.md`）与需确认（其余文件），只有规范、没有自动门。
+
 ## 状态表 profile/status.md
 | 列 | 含义 | 示例 |
 | --- | --- | --- |

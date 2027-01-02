@@ -1,5 +1,13 @@
 # CHANGELOG（公开引擎）
 
+## 未发布（v2.4 候选）
+- 只读护栏：`profile/core.md`、`profile/constraint/*.md` 必须有文件头 `readonly: true`，`calibration/labels.json` 必须有 `"readonly": true`，缺失即报错（`references/schema.md` 写清字段）。
+- 新增 `AGENTS.md`（面向不读 SKILL 的第三方 agent：结构、必读顺序、写入护栏、可读字段、最小切片表）与一行 `CLAUDE.md`。
+- 新增最小切片表：开发 / UI 设计 / 写作 三类 agent 各读哪几份。
+- 新增 `profile/norm/self-review.md`（六问 + 交付三行）；`errors/catalog.md` 增 E03（缺内容时编造上下文）、E04（标准与规则各写一套）。
+- `SKILL.md` 增第 9 节「派活与验收」（判据三行、先冻结、默许、冲突停下、结果导向、四段汇报）与第 10 节「同一偏好再次出现时（五步）」，明确 candidates 不是条目。
+- `references/intake.md` 增「偏好追问上限」（默认 3，写入 STATE.md）；本人明确认可记 `observations.md`，沉默不算满意。
+
 ## v2.3（2027-01-02）
 - 新增 `--init`：一条命令建档案骨架（`STATE.md`、`profile/` 五件、`AGENT-BOOTSTRAP.md`），已存在不覆盖；README 安装第 4 步改成可执行的这一条，不再要求「贴给 AI」才能建骨架。
 - 新增四类探测器（`tests/test_detectors.py`）：T12 照 README 六步真装一遍、T13 考题↔SKILL 小节、T14 案例事实↔档案实际内容、T15 SKILL 冷启动清单↔`templates/AGENT-BOOTSTRAP.md`。考题总数 11 → 15。

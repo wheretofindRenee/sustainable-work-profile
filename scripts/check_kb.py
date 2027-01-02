@@ -295,7 +295,7 @@ def record():
 SKELETON = {
     "STATE.md": "# 状态\n\n写入方式：pr\nowner 确认：\nskill_version: （跑 --version 查看当前值）\n"
                 "skill_fingerprint: （跑 --fingerprint 写入）\n上次停在：\n\n## 待办\n- 无\n",
-    "profile/core.md": "# 核心层\n\n每次必读。身份、红线与授权、立场写在这里；条目用 A0xx 编号。"
+    "profile/core.md": "---\nreadonly: true\n---\n\n# 核心层\n\n每次必读。身份、红线与授权、立场写在这里；条目用 A0xx 编号。"
                        "软预算 120 行、硬上限 150 行。\n\n## 条目\n",
     "profile/status.md": "| 编号 | 标题 | 类型 | 位置 | 日期 | 状态 | 备注 |\n"
                          "| --- | --- | --- | --- | --- | --- | --- |\n",
@@ -479,6 +479,22 @@ def check():
     n = len(read_text(os.path.join(P, "core.md")).rstrip("\n").split("\n"))
     if n > 150:
         errs.append("核心层 %d 行超过硬上限 150；归位或降级到 norm/，不要删除" % n)
+    core_fm = front_matter(read_text(os.path.join(P, "core.md")))
+    if core_fm is None or core_fm.get("readonly") != "true":
+        errs.append("profile/core.md 文件头缺 readonly: true（只读护栏，见 references/schema.md）")
+    for f in sorted(glob.glob(os.path.join(P, "constraint", "*.md"))):
+        cfm = front_matter(read_text(f))
+        if cfm is None or cfm.get("readonly") != "true":
+            errs.append("%s 文件头缺 readonly: true（只读护栏）" % os.path.relpath(f, R))
+    if INSTANCE:
+        lab = os.path.join(INSTANCE, "calibration", "labels.json")
+        if os.path.exists(lab):
+            try:
+                ok_lab = json.load(open(lab, encoding="utf-8")).get("readonly") is True
+            except ValueError:
+                ok_lab = False
+            if not ok_lab:
+                errs.append("calibration/labels.json 缺 \"readonly\": true（只读护栏）")
     for d in ("norm", "constraint", "project", "assets"):
         for f in sorted(glob.glob(os.path.join(P, d, "*.md"))):
             t = read_text(f)
