@@ -100,6 +100,12 @@ python3 skills/work-profile/scripts/check_kb.py --check-drift
 - 这是**可选**的，不复制完全不影响使用。
 - 很多人的私有仓库没开 Actions，装了会看到红叉，所以默认不装。
 
+复制后要改的地方只有两处：
+1. `repository:` 那一行——换成你用的那份公开引擎仓库地址，形如 `用户名/仓库名`（填你自己的 fork 或上游公开仓）。
+2. 如果规则手册副本不在 `skills/work-profile/`，把两条 `python3` 命令里的路径按实际位置改。
+
+模板里不含任何具体账号或仓库名，也不含绝对路径；只改这两处就能跑通。
+
 ## 评测状态
 
 - 单元测试：**11/11 通过**（`tests/` 十一条回归考题，`--record` 自动写入 `evals/last-test.json`）。

@@ -1,3 +1,8 @@
+# 可选配置：复制到你档案仓库的 .github/workflows/verify.yml 即可启用自动检查。
+# 复制后只需改一处：把下面 repository 的占位换成你用的那份公开引擎仓库地址
+# （填你自己的 fork，或上游公开仓；形如 用户名/仓库名）。
+# 如果你的规则手册副本不在 skills/work-profile/，再把两条 python3 命令里的路径按实际改。
+# 不改这个文件也能正常使用本 skill，它只是让每次推送自动跑一遍同样的检查。
 name: verify
 on:
   pull_request:
@@ -10,7 +15,7 @@ jobs:
       - name: 取公开版规则手册用于比对
         uses: actions/checkout@v4
         with:
-          repository: wheretofindRenee/sustainable-work-profile
+          repository: <公开引擎仓库的 用户名/仓库名>
           path: engine
       - name: 核对是否取到公开版
         run: |
