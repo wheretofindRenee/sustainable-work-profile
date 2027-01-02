@@ -167,7 +167,7 @@ def resolve_engine():
     hit = _up(inst or SD, _isengine)
     if hit:
         return hit
-    die("找不到引擎目录：请加 --engine <引擎目录>（需含 SKILL.md 与 scripts/check_kb.py）")
+    return None
 
 
 # ---------- 版本指纹 / 更新检查 / 漂移 ----------
@@ -238,18 +238,31 @@ def check_update():
 
 def check_drift():
     if not INSTANCE:
-        die("找不到实例仓库：请加 --instance <实例目录>（需含 profile/ 与 skills/）", 1)
+        print("这次没核对成：本机没找到你的档案仓库（缺 profile/ 与 skills/），所以不知道你的是不是最新。"
+              "在你的档案仓库根目录执行即可，或加 --instance <目录>。")
+        return 2
     copy = os.path.join(INSTANCE, "skills", "work-profile")
     if not os.path.isdir(copy):
-        die("实例里没有副本目录：%s" % copy, 1)
+        print("这次没核对成：你的档案仓库里没有 skills/work-profile/ 这份规则手册，所以没法比。"
+              "按 README 安装第 3 步重新放一份就行。")
+        return 2
     eng = resolve_engine()
-    a, b = fingerprint(copy), fingerprint(eng)
-    ver = engine_version(eng)
-    if a != b:
-        print("副本落后：实例 %s / 引擎 %s（引擎版本 %s）" % (a[:12], b[:12], ver))
+    if not eng:
+        print("这次没核对成：本机没有公开版那份可以比，所以不知道你的是不是最新。"
+              "你不需要做什么，这不是出错，只是这次没查成。")
+        return 2
+    cv, ev = engine_version(copy), engine_version(eng)
+    if fingerprint(copy) == fingerprint(eng):
+        print("你档案里的规则手册是最新版（%s），和公开版完全一致，你不需要做任何事。" % ev)
+        return 0
+    if cv != ev:
+        print("你档案里的规则手册是 %s，公开版已经是 %s 了，所以这条检查没通过。"
+              "需要你决定要不要更新：更新方法在 README 的「版本与更新」一节，"
+              "不更新也能继续用，只是 AI 会按旧规则办事。" % (cv, ev))
         return 1
-    print("副本与引擎一致：%s（引擎版本 %s）" % (a[:12], ver))
-    return 0
+    print("你档案里的规则手册和公开版都写着 %s，但内容有一处对不上，所以这条检查没通过。"
+          "这通常是有人手改过副本；如果你没改过，把它换回公开版那份就行。" % ev)
+    return 1
 
 
 def record():

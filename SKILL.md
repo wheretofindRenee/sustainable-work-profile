@@ -3,7 +3,7 @@ name: work-profile
 description: 为某个人工作时使用：任务会写文件、对外发送、替他做判断，或他在陈述偏好、纠正你的做法、批准或否决某事。读取并维护他的个人知识库（私有 GitHub 仓库），按库里的规则行事，并把新学到的内容写回仓库。纯计算、翻译、闲聊这类不涉及他的偏好与边界的请求不需要。
 ---
 
-# work-profile v2.1 (2027-01-01)
+# work-profile v2.2 (2027-01-02)
 
 知识库是一个私有 git 仓库，本 skill 也放在仓库的 `skills/work-profile/` 里。知识属于本人，不属于任何 agent 或模型：换模型、换平台，读这个仓库就能接着工作。字段与格式见 `references/schema.md`。
 
@@ -53,4 +53,8 @@ description: 为某个人工作时使用：任务会写文件、对外发送、�
 
 ## 8. 版本与更新
 以下命令同样在实例仓库根目录执行。
-每版 skill 正文（本文件 + `references/*.md` + `scripts/*.py`）有一个聚合 sha256，由 `python3 skills/work-profile/scripts/check_kb.py --fingerprint` 写入实例 `STATE.md` 的 `skill_fingerprint` 字段；`python3 skills/work-profile/scripts/check_kb.py --check-drift` 用同一算法比对实例副本与引擎目录，提示「副本落后」时只报告、不覆盖。冷启动可跑一次 `python3 skills/work-profile/scripts/check_kb.py --check-update`（一天最多查一次）：它**只读实例里自带的本地文件** `UPSTREAM.json` 或 `.profile-upstream.json`，与本机指纹不同时提示，绝不替换任何文件，等本人点头再更新；没有这两个文件就静默退出 0。**本 skill 不发任何网络请求**，也不自动发现上游发版——要检查更新，须由本人或负责 GitHub 的 agent 把上游指纹落到上面这两个文件之一。回滚引擎副本：`git checkout v1.0 -- skills/work-profile/`（详见 `README.md`）。
+你的档案仓库里放着一份「规则手册」副本（`skills/work-profile/`），它本该和公开版一模一样。两份不一样时，AI 会继续按旧规则办事，而本人以为它已经更新了。
+
+`python3 skills/work-profile/scripts/check_kb.py --check-drift` 用三句话回答：现在是什么情况、这意味着什么、要不要动手。三种结果分别对应「是最新版，不需要做任何事」「公开版已经是 vX.Y 了，要不要更新由本人定」「都写着 vX.Y 但内容对不上，通常是手改过，换回公开版那份」。
+
+升级次序固定为：提示 → 本人点头 → 本地执行。脚本不自动替换任何文件，也不上网查新版：`python3 skills/work-profile/scripts/check_kb.py --check-update` 只读本机自带的 `UPSTREAM.json` 或 `.profile-upstream.json`，查不到就静默结束，**本 skill 不发任何网络请求**。把当前版本与一份内容校验值记进 `STATE.md`：`python3 skills/work-profile/scripts/check_kb.py --fingerprint`。回滚到旧版：`git checkout v1.0 -- skills/work-profile/`（详见 `README.md`）。

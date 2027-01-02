@@ -99,19 +99,40 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("OK", out, "事故重现：吞参数后仍打印 OK")
 
     # T03
-    def test_T03_drift_detects_stale_copy(self):
-        """T03：副本落后无人知——改一个副本文件后 --check-drift 必须 exit 1 并指出落后。"""
+    def test_T03_drift_detects_older_version(self):
+        """T03：副本落后无人知——副本版本低于公开版时必须 exit 1，并用版本号说人话（不打印哈希）。"""
         with tempfile.TemporaryDirectory() as tmp:
             eng, inst = build(tmp)
             same_rc, same_out, _ = run(os.path.join(eng, "scripts", "check_kb.py"),
                                        ["--check-drift", "--instance", inst], inst)
-            self.assertEqual(same_rc, 0, "副本与引擎一致时应 exit 0，实际：%s" % same_out)
+            self.assertEqual(same_rc, 0, "副本与公开版一致时应 exit 0，实际：%s" % same_out)
+            self.assertIn("不需要做任何事", same_out, "一致时要告诉用户不用动手")
+            self.assertNotRegex(same_out, r"[0-9a-f]{12}", "用户可见文本不得出现哈希")
+            ver = re.search(r"v\d+\.\d+", open(os.path.join(eng, "SKILL.md"), encoding="utf-8").read(400)).group(0)
             stale = os.path.join(inst, "skills", "work-profile", "SKILL.md")
-            open(stale, "a", encoding="utf-8").write("\n<!-- 本地手改 -->\n")
+            body = open(stale, encoding="utf-8").read().replace(ver, "v1.9", 1)
+            open(stale, "w", encoding="utf-8").write(body)
             rc, out, err = run(os.path.join(eng, "scripts", "check_kb.py"),
                                ["--check-drift", "--instance", inst], inst)
-            self.assertEqual(rc, 1, "事故重现：副本落后却 exit 0。输出：%s %s" % (out, err))
-            self.assertIn("副本落后", out, "必须明确指出落后")
+            self.assertEqual(rc, 1, "事故重现：副本版本落后却 exit 0。输出：%s %s" % (out, err))
+            self.assertIn("公开版已经是 " + ver + " 了", out, "要用版本号说清差在哪")
+            self.assertIn("要不要更新", out, "必须告诉用户要不要动手")
+            self.assertNotRegex(out, r"[0-9a-f]{12}", "用户可见文本不得出现哈希")
+
+    # T11
+    def test_T11_same_version_but_content_differs(self):
+        """T11：同版本号、不同内容——手改过副本时必须报红，不能被版本号比较吞掉。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            eng, inst = build(tmp)
+            copy = os.path.join(inst, "skills", "work-profile", "SKILL.md")
+            open(copy, "a", encoding="utf-8").write("\n<!-- 只改内容，不动版本号 -->\n")
+            rc, out, err = run(os.path.join(eng, "scripts", "check_kb.py"),
+                               ["--check-drift", "--instance", inst], inst)
+            self.assertEqual(rc, 1, "事故重现：同版本不同内容被判为一致。输出：%s %s" % (out, err))
+            self.assertIn("都写着 v", out, "要点明两边版本号相同")
+            self.assertIn("内容有一处对不上", out, "要说清是内容对不上，不是版本落后")
+            self.assertIn("换回公开版", out, "要给出可执行的动作")
+            self.assertNotRegex(out, r"[0-9a-f]{12}", "用户可见文本不得出现哈希")
 
     # T04
     def test_T04_load_when_both_forms(self):

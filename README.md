@@ -57,7 +57,7 @@ python3 skills/work-profile/scripts/check_kb.py --root .             # 指定实
 python3 skills/work-profile/scripts/check_kb.py --sync               # 给新编号补状态行、写 CHANGELOG
 python3 skills/work-profile/scripts/check_kb.py --check-drift        # 副本是否落后于引擎
 python3 skills/work-profile/scripts/check_kb.py --fingerprint        # 算聚合 sha256 并写入 STATE.md
-python3 skills/work-profile/scripts/check_kb.py --record --passed 10 --total 10   # 写 evals/last-test.json
+python3 skills/work-profile/scripts/check_kb.py --record --passed 11 --total 11   # 写 evals/last-test.json
 python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no            # 事后核对「档案对齐」行
 ```
 未知参数一律报错退出（exit 2），不会吞掉参数后假装成功。
@@ -80,18 +80,33 @@ python3 skills/work-profile/scripts/check_kb.py                 # 换完必须�
 
 ## 版本与更新
 
-升级永远是三步：**提示 → 本人点头 → 本地执行**。没有任何自动替换文件的逻辑：
-- `--check-drift` 只报告「副本落后：实例 xxx / 引擎 yyy（引擎版本 vX.Y）」，退出码 1，不改文件。
-- `--check-update` 只比对本地记录，查不到就静默退出 0。
-- 真正的升级动作由你执行（复制新副本或 `git checkout` 指定 tag）。
+你的档案仓库里放着一份「规则手册」副本（`skills/work-profile/`），它本该和本仓库一模一样。两份不一样时，AI 会继续按旧规则办事，而你以为它已经更新了。
+
+自查一句：
+```
+python3 skills/work-profile/scripts/check_kb.py --check-drift
+```
+它用三句话回答你：现在是什么情况、这意味着什么、你要不要动手。三种结果：
+- 是最新版（vX.Y）→ 两边一致，你不需要做任何事。
+- 公开版已经是 vX.Y 了 → 你落后了；更新方法就是复制一份新副本，或 `git checkout` 到指定 tag。不更新也能继续用，只是 AI 会按旧规则办事。
+- 都写着 vX.Y 但内容对不上 → 通常是有人手改过副本；如果你没改过，把它换回公开版那份就行。
+
+升级永远只由你动手：提示 → 你点头 → 你在本地执行。脚本不会自动替换任何文件，也不会自己上网查新版（`--check-update` 只读本机自带的小文件，查不到就静默结束；本 skill 不发任何网络请求）。
+
+## 进阶：给档案仓库加自动检查（可选）
+
+`templates/verify.yml` 是一份可复用的 GitHub Actions 配置。把它复制到你档案仓库的 `.github/workflows/verify.yml`，每次推送就会自动校验结构，并核对副本是否与公开版一致。
+
+- 这是**可选**的，不复制完全不影响使用。
+- 很多人的私有仓库没开 Actions，装了会看到红叉，所以默认不装。
 
 ## 评测状态
 
-- 单元测试：**10/10 通过**（`tests/` 十条回归考题，`--record` 自动写入 `evals/last-test.json`）。
+- 单元测试：**11/11 通过**（`tests/` 十一条回归考题，`--record` 自动写入 `evals/last-test.json`）。
 - 行为考题：**0/12 待跑**（`evals/cases.json` 的 12 条，结果由执行任务的人当轮手写进 `evals/last-pass.json`）。
 - 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的。
 
 ## 许可证与贡献
 
 MIT，见 `LICENSE`。
-贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），10 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。
+贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），11 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。

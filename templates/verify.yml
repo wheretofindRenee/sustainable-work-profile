@@ -1,0 +1,23 @@
+name: verify
+on:
+  pull_request:
+  push:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取公开版规则手册用于比对
+        uses: actions/checkout@v4
+        with:
+          repository: wheretofindRenee/sustainable-work-profile
+          path: engine
+      - name: 核对是否取到公开版
+        run: |
+          if [ ! -f engine/SKILL.md ]; then
+            echo "没查到公开版规则手册，所以这次没能核对你的副本是不是最新版。这不等于检查通过，只是没查成。"
+            exit 1
+          fi
+      - run: python3 skills/work-profile/scripts/check_kb.py
+      - name: 副本是否与公开版一致
+        run: python3 skills/work-profile/scripts/check_kb.py --check-drift --engine engine

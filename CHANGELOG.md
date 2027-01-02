@@ -1,5 +1,13 @@
 # CHANGELOG（公开引擎）
 
+## v2.2（2027-01-02）
+- `--check-drift` 改成三段式人话（结论 + 这是什么 + 要不要你动手），用户可见文本不再打印哈希，只报版本号；「同版本但内容不一致」单独成一支，能被真实触发。
+- 新增回归考题 T11（同版本不同内容必须报红），考题总数 10 → 11。
+- 新增 `templates/verify.yml`：给档案仓库的可选 CI，默认不装（很多人私有仓库没开 Actions，装了会看到红叉）。
+- README 新增「进阶：给档案仓库加自动检查（可选）」一节；README、SKILL 第 8 节的版本说明统一改成人话。
+- 公开仓新增自己的 `.github/workflows/verify.yml`（语法检查、11 条考题、`--version`、漂移机制自检）。
+- 私库 CI 的漂移检查改为真跑并去掉 `continue-on-error`：取不到公开版就红，不允许假绿。
+
 ## v2.1（2027-01-01）
 - 新增 `--check-drift`：同算法比对实例副本与引擎目录，落后则 exit 1 并打印「副本落后：实例 <sha> / 引擎 <sha>（引擎版本 X）」。
 - 新增 `--record`：把单元测试结果写进 `evals/last-test.json`（skill_sha256/date/model/passed/total/failures[]）。
