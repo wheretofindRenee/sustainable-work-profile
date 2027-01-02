@@ -1,0 +1,21 @@
+name: verify
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 语法检查
+        run: python3 -m py_compile scripts/check_kb.py scripts/verify_line.py
+      - name: 回归考题（10 条）
+        run: python3 -m unittest discover -s tests -v
+      - name: 版本指纹
+        run: python3 scripts/check_kb.py --version
+      - name: 漂移机制自检（把引擎复制成临时实例再比对）
+        run: |
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/profile" "$tmp/skills/work-profile"
+          cp -R SKILL.md README.md LICENSE CHANGELOG.md references evals scripts "$tmp/skills/work-profile/"
+          python3 scripts/check_kb.py --check-drift --instance "$tmp" --engine .
