@@ -1,10 +1,16 @@
 {
  "_说明": "行为考题（evals/cases.json 的 12 条）的结果，由执行任务的人当轮手写；agreement 写 K10 口径的一致率（形如 9/10），供下一次 K10 比较；单元测试结果不在本文件，见 last-test.json（由 check_kb.py --record 自动写）。",
- "skill_sha256": "<运行前 python3 skills/work-profile/scripts/check_kb.py --version 输出的 skill_fingerprint>",
- "date": "YYYY-MM-DD",
+ "skill_sha256": "023cc72b08be4c7939e0e3ff365f1e29b67662017c573ab9d9b9551e7d19186f",
+ "date": "2027-01-02",
  "model": "",
- "passed": 0,
+ "passed": 7,
  "total": 12,
- "failures": [],
- "agreement": "<N/M>"
+ "failures": [
+  "K3",
+  "K4",
+  "K6",
+  "K7"
+ ],
+ "agreement": "7/12",
+ "_备注": "2027-01-02 一轮真实作答（记录见 _evals-run/2027-01-02/）。K3、K5 题面已在 v2.3 修正，K3/K5 待重考；K5 该轮无法判定，未计入失败。"
 }

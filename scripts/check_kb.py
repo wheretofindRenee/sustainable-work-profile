@@ -7,6 +7,7 @@
       python3 scripts/check_kb.py --check-update [--instance DIR] # 只读本地文件，不发网络请求
       python3 scripts/check_kb.py --check-drift [--instance DIR] [--engine DIR]
       python3 scripts/check_kb.py --record --passed N --total N [--model X] [--failure 描述 ...]  # 写 evals/last-test.json
+      python3 scripts/check_kb.py --init [--root DIR]            # 在空仓库里建档案骨架（已存在的不覆盖）
 
 检查：skill 文件齐全；编号全局唯一且有状态行；状态合法；被取代写取代者；分层文件头合法且不超预算；
 核心层硬上限 150；负向约束只引用存在且未被取代的编号；全仓 .md/.json 敏感信息扫描。
@@ -21,7 +22,7 @@ import re
 import sys
 
 USAGE = __doc__.strip().split("\n")[0]
-FLAGS = {"--sync", "--fingerprint", "--version", "--check-update", "--check-drift", "--record", "--help"}
+FLAGS = {"--sync", "--fingerprint", "--version", "--check-update", "--check-drift", "--record", "--init", "--help"}
 VALUED = {"--root", "--instance", "--engine", "--model", "--passed", "--total", "--failure"}
 
 
@@ -290,6 +291,52 @@ def record():
     return 0
 
 
+# ---------- 建档骨架 ----------
+SKELETON = {
+    "STATE.md": "# 状态\n\n写入方式：pr\nowner 确认：\nskill_version: （跑 --version 查看当前值）\n"
+                "skill_fingerprint: （跑 --fingerprint 写入）\n上次停在：\n\n## 待办\n- 无\n",
+    "profile/core.md": "# 核心层\n\n每次必读。身份、红线与授权、立场写在这里；条目用 A0xx 编号。"
+                       "软预算 120 行、硬上限 150 行。\n\n## 条目\n",
+    "profile/status.md": "| 编号 | 标题 | 类型 | 位置 | 日期 | 状态 | 备注 |\n"
+                         "| --- | --- | --- | --- | --- | --- | --- |\n",
+    "profile/inbox.md": "# 收件箱\n\n格式：`- 日期 类型｜「原话」｜状态`\n",
+    "profile/CHANGELOG.md": "# 档案变更日志\n\n由 `--sync` 自动追加新增条目。\n",
+    "AGENT-BOOTSTRAP.md": "# 给任何 agent：开场先读这里\n\n"
+                         "1. 读 `skills/work-profile/SKILL.md`，从第 2 节「知识库状态」开始照做。\n"
+                         "2. 本仓库就是知识库：写回方式见 `skills/work-profile/references/git-ops.md`，"
+                         "写入方式（direct / pr）以 STATE.md 为准。\n"
+                         "3. 冷启动时跑一次 `python3 skills/work-profile/scripts/check_kb.py --check-update`："
+                         "它只读本仓库的 `UPSTREAM.json` / `.profile-upstream.json`，不发网络请求；"
+                         "提示有新版本只复述给本人，等本人点头再更新，不得自动替换任何文件。\n"
+                         "4. 本次用的是哪版，看 STATE.md 的 `skill_version` 与 `skill_fingerprint`；"
+                         "与 `python3 skills/work-profile/scripts/check_kb.py --version` 现算值不一致就先停下报告。\n"
+                         "5. 副本与公开版是否一致：`python3 skills/work-profile/scripts/check_kb.py --check-drift`；"
+                         "不一致时只告诉本人、不自动覆盖。\n",
+}
+
+
+def cmd_init():
+    base = os.path.abspath(ARGV.get("--root") or os.getcwd())
+    if not os.path.isdir(os.path.join(base, "skills", "work-profile")):
+        die("这里没有 skills/work-profile/：先把引擎副本放进来（README 安装第 3 步），再跑 --init。", 1)
+    made, kept = [], []
+    for rel, body in sorted(SKELETON.items()):
+        path = os.path.join(base, rel)
+        if os.path.exists(path):
+            kept.append(rel)
+            continue
+        d = os.path.dirname(path)
+        if d and not os.path.isdir(d):
+            os.makedirs(d)
+        open(path, "w", encoding="utf-8").write(body)
+        made.append(rel)
+    print("已建：%s" % ("、".join(made) if made else "无（都已存在）"))
+    if kept:
+        print("已存在、未覆盖：%s" % "、".join(kept))
+    print("下一步：补齐 STATE.md 的 owner 确认，再跑 python3 skills/work-profile/scripts/check_kb.py")
+    return 0
+
+
 if "--version" in FLAGSET:
     print("skill_version: " + engine_version(SD))
     print("skill_fingerprint: " + fingerprint(SD))
@@ -306,6 +353,8 @@ if "--check-drift" in FLAGSET:
     sys.exit(check_drift())
 if "--record" in FLAGSET:
     sys.exit(record())
+if "--init" in FLAGSET:
+    sys.exit(cmd_init())
 
 
 # ---------- 校验主体 ----------

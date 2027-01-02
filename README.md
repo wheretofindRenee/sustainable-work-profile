@@ -40,7 +40,11 @@ your-profile/                    你的私有档案仓库（自己建，建议 p
    cp SKILL.md README.md LICENSE CHANGELOG.md <你的档案仓库>/skills/work-profile/
    cp -R references evals scripts <你的档案仓库>/skills/work-profile/
    ```
-4. 建档案骨架：把引擎里的 `docs/WORK-PROFILE-PROMPT.md` 整段贴给你的 AI 客户端，它会按骨架建出 `profile/`、`STATE.md`、`AGENT-BOOTSTRAP.md` 等文件。
+4. 建档案骨架（一条命令，可重复执行，已存在的不覆盖）：
+   ```
+   cd <你的档案仓库> && python3 skills/work-profile/scripts/check_kb.py --init
+   ```
+   想让它按你的情况写得更细，再把 `docs/WORK-PROFILE-PROMPT.md` 贴给你的 AI 客户端。
 5. 校验骨架：
    ```
    python3 skills/work-profile/scripts/check_kb.py
@@ -57,7 +61,7 @@ python3 skills/work-profile/scripts/check_kb.py --root .             # 指定实
 python3 skills/work-profile/scripts/check_kb.py --sync               # 给新编号补状态行、写 CHANGELOG
 python3 skills/work-profile/scripts/check_kb.py --check-drift        # 副本是否落后于引擎
 python3 skills/work-profile/scripts/check_kb.py --fingerprint        # 算聚合 sha256 并写入 STATE.md
-python3 skills/work-profile/scripts/check_kb.py --record --passed 11 --total 11   # 写 evals/last-test.json
+python3 skills/work-profile/scripts/check_kb.py --record --passed 15 --total 15   # 写 evals/last-test.json
 python3 skills/work-profile/scripts/verify_line.py 回复.md --writes no            # 事后核对「档案对齐」行
 ```
 未知参数一律报错退出（exit 2），不会吞掉参数后假装成功。
@@ -108,11 +112,11 @@ python3 skills/work-profile/scripts/check_kb.py --check-drift
 
 ## 评测状态
 
-- 单元测试：**11/11 通过**（`tests/` 十一条回归考题，`--record` 自动写入 `evals/last-test.json`）。
-- 行为考题：**0/12 待跑**（`evals/cases.json` 的 12 条，结果由执行任务的人当轮手写进 `evals/last-pass.json`）。
+- 单元测试：**15/15 通过**（`tests/` 十五条回归考题与四类探测器，`--record` 自动写入 `evals/last-test.json`）。
+- 行为考题：**7/12 通过**（2027-01-02 一轮真实作答，未通过 K3、K4、K6、K7；`agreement` 记在 `evals/last-pass.json`；K3 与 K5 的题面已在 v2.3 修正，需重考）。
 - 两者不要混：`last-test.json` 是机器写的，`last-pass.json` 是人写的；后者额外记一个 `agreement`（形如 `9/10`），供 K10「新模型回归」时与上次比较。
 
 ## 许可证与贡献
 
 MIT，见 `LICENSE`。
-贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），11 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。
+贡献：先跑 `python3 -m unittest discover -s tests`（仅引擎仓库内使用），15 条全绿再提 PR；改了 `SKILL.md` 请同步 `CHANGELOG.md` 并重算 `--fingerprint`。

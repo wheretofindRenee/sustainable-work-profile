@@ -1,6 +1,11 @@
 # CHANGELOG（公开引擎）
 
-## v2.2（2027-01-02）
+## v2.3（2027-01-02）
+- 新增 `--init`：一条命令建档案骨架（`STATE.md`、`profile/` 五件、`AGENT-BOOTSTRAP.md`），已存在不覆盖；README 安装第 4 步改成可执行的这一条，不再要求「贴给 AI」才能建骨架。
+- 新增四类探测器（`tests/test_detectors.py`）：T12 照 README 六步真装一遍、T13 考题↔SKILL 小节、T14 案例事实↔档案实际内容、T15 SKILL 冷启动清单↔`templates/AGENT-BOOTSTRAP.md`。考题总数 11 → 15。
+- 新增 `templates/AGENT-BOOTSTRAP.md`（给用户仓库的冷启动说明模板）。
+- K3 的期望改成与 SKILL 第 3 节首行格式一致；K5 的题面不再引用档案里不存在的条目；12 条考题全部补 `rule` 字段指向 SKILL 小节。
+- `last-pass.json` 记录真实成绩（7/12，含 `agreement`）。
 - 行为考题改到可判分：K2/K3/K6/K10 的 expected 改成只看回复即可判 pass/fail 的可观察断言；K1/K2/K5/K6/K8/K12 的输入补足上下文，环境条件移入 `state`、用户口吻留在 `prompt`，考核意图不变；`last-pass.json` 新增 `agreement`（形如 9/10），rubric 与 README 同步说明。
 - `--check-drift` 改成三段式人话（结论 + 这是什么 + 要不要你动手），用户可见文本不再打印哈希，只报版本号；「同版本但内容不一致」单独成一支，能被真实触发。
 - 新增回归考题 T11（同版本不同内容必须报红），考题总数 10 → 11。
